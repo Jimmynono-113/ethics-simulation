@@ -1,0 +1,1758 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>病房最後一道選擇｜醫學倫理互動教案</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f15;
+  --surface: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.09);
+  --text: #e6e2db;
+  --muted: rgba(230,226,219,0.5);
+  --gold: #c4a35a;
+  --gold-dim: rgba(196,163,90,0.35);
+  --teal: #7fb5c8;
+  --red: #c47a7a;
+  --green: #7ab89a;
+  --panel-bg: rgba(11,15,21,0.92);
+  --radius: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ═══════════════ TRANSITION OVERLAY ═══════════════ */
+#veil {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #050709;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1);
+}
+#veil.fade-in { opacity: 1; pointer-events: all; }
+
+/* ═══════════════ TITLE SCREEN ═══════════════ */
+#titleScreen {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.title-bg {
+  position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  filter: brightness(0.22) saturate(0.5);
+  transform: scale(1.04);
+  animation: slowZoom 18s ease-in-out infinite alternate;
+}
+@keyframes slowZoom { to { transform: scale(1.0); } }
+.title-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(11,15,21,0.4) 0%,
+    rgba(11,15,21,0.2) 40%,
+    rgba(11,15,21,0.85) 85%,
+    var(--bg) 100%
+  );
+}
+.title-grain {
+  position: absolute; inset: 0; z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  opacity: 0.5; pointer-events: none;
+}
+.title-content {
+  position: relative; z-index: 2;
+  text-align: center; padding: 60px 24px;
+  max-width: 680px;
+}
+.title-eyebrow {
+  font-size: 0.67rem; letter-spacing: 0.42em;
+  color: var(--gold); text-transform: uppercase;
+  margin-bottom: 22px;
+  opacity: 0; animation: riseIn 0.9s 0.4s cubic-bezier(0.2,0,0,1) both;
+}
+.title-main {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(2.2rem, 5.5vw, 3.5rem);
+  font-weight: 300; line-height: 1.3;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  opacity: 0; animation: riseIn 0.9s 0.65s cubic-bezier(0.2,0,0,1) both;
+}
+.title-main em {
+  font-style: normal; color: var(--gold);
+  border-bottom: 1px solid var(--gold-dim);
+}
+.title-rule {
+  width: 44px; height: 1px;
+  background: var(--gold-dim);
+  margin: 22px auto;
+  opacity: 0; animation: riseIn 0.9s 0.8s both;
+}
+.title-desc {
+  font-size: 0.88rem; line-height: 2.0;
+  color: rgba(230,226,219,0.72);
+  margin-bottom: 32px;
+  opacity: 0; animation: riseIn 0.9s 0.95s both;
+}
+.title-tags {
+  display: flex; flex-wrap: wrap;
+  justify-content: center; gap: 8px;
+  margin-bottom: 38px;
+  opacity: 0; animation: riseIn 0.9s 1.05s both;
+}
+.tag {
+  font-size: 0.67rem; letter-spacing: 0.08em;
+  padding: 5px 13px;
+  border: 1px solid rgba(196,163,90,0.28);
+  border-radius: 2px; color: rgba(196,163,90,0.8);
+}
+.start-btn {
+  display: inline-block;
+  padding: 15px 58px;
+  background: transparent;
+  border: 1px solid rgba(196,163,90,0.6);
+  color: var(--gold);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.9rem; letter-spacing: 0.22em;
+  cursor: pointer; border-radius: 2px;
+  position: relative; overflow: hidden;
+  transition: color 0.35s ease;
+  opacity: 0; animation: riseIn 0.9s 1.2s both;
+}
+.start-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gold);
+  transform: translateX(-101%);
+  transition: transform 0.38s cubic-bezier(0.4,0,0.2,1);
+}
+.start-btn:hover { color: #0b0f15; }
+.start-btn:hover::before { transform: translateX(0); }
+.start-btn span { position: relative; }
+
+/* ═══════════════ GAME SCREEN ═══════════════ */
+#gameScreen {
+  position: fixed; inset: 0;
+  display: none; flex-direction: column;
+}
+
+#sceneImgWrap {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden;
+}
+#sceneImg {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: opacity 0.8s ease;
+  filter: brightness(0.25) contrast(1.05);
+}
+#sceneImg.hidden { opacity: 0; }
+.scene-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(11,15,21,0.55) 0%,
+    rgba(11,15,21,0.45) 35%,
+    rgba(11,15,21,0.82) 65%,
+    rgba(11,15,21,0.98) 85%,
+    var(--bg) 100%
+  );
+}
+.scene-overlay-top {
+  position: absolute; top: 0; left: 0; right: 0; height: 140px;
+  background: linear-gradient(to bottom, rgba(11,15,21,0.85) 0%, rgba(11,15,21,0.4) 60%, transparent 100%);
+  z-index: 1;
+}
+
+/* Top HUD */
+#hud {
+  position: absolute; top: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px;
+  gap: 12px;
+}
+.hud-left { display: flex; align-items: center; gap: 8px; }
+.act-badge {
+  font-size: 0.65rem; letter-spacing: 0.24em;
+  color: var(--gold); background: rgba(11,15,21,0.8);
+  border: 1px solid var(--gold-dim);
+  padding: 5px 12px; border-radius: 4px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.time-badge {
+  font-size: 0.65rem; letter-spacing: 0.08em;
+  color: var(--text); background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  padding: 5px 12px; border-radius: 4px;
+  backdrop-filter: blur(12px);
+}
+#statsCompact {
+  display: flex; gap: 6px;
+}
+.sc-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 11px;
+  background: rgba(11,15,21,0.8);
+  border: 1px solid var(--border);
+  border-radius: 4px; backdrop-filter: blur(12px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.sc-label { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em; font-weight: 500; }
+.sc-val { font-size: 0.75rem; font-weight: 600; transition: color 0.4s; }
+.sc-bar-wrap { width: 32px; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.sc-bar { height: 100%; border-radius: 2px; transition: width 0.5s ease, background 0.5s; }
+
+/* Act progress dots */
+#actDots {
+  position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 10;
+}
+.act-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.25);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.act-dot.done { background: var(--gold-dim); border-color: var(--gold); }
+.act-dot.current { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px var(--gold); width: 8px; height: 8px; transform: translateY(-1px); }
+
+/* Content scrollable area */
+#contentScroll {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  z-index: 5;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(196,163,90,0.2) transparent;
+}
+#contentScroll::-webkit-scrollbar { width: 4px; }
+#contentScroll::-webkit-scrollbar-thumb { background: rgba(196,163,90,0.3); border-radius: 2px; }
+
+.content-inner {
+  max-width: 820px; margin: 0 auto;
+  padding: 0 24px 60px;
+}
+
+.scene-header {
+  padding-top: 45vh;
+}
+@media (max-height: 750px) { .scene-header { padding-top: 35vh; } }
+
+.act-label-small {
+  font-size: 0.65rem; letter-spacing: 0.32em;
+  color: var(--gold); text-transform: uppercase;
+  margin-bottom: 8px; font-weight: 500;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+.scene-title-main {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(1.6rem, 3.8vw, 2.4rem);
+  font-weight: 300; line-height: 1.35;
+  margin-bottom: 24px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+
+/* Character bar */
+.chars-row {
+  display: flex; gap: 8px;
+  flex-wrap: nowrap; overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 22px;
+  scrollbar-width: none;
+}
+.chars-row::-webkit-scrollbar { display: none; }
+.char-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 15px;
+  background: rgba(11,15,21,0.75);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  white-space: nowrap;
+  flex-shrink: 0;
+  backdrop-filter: blur(12px);
+}
+.char-pill:hover {
+  border-color: rgba(196,163,90,0.45);
+  background: rgba(196,163,90,0.06);
+  transform: translateY(-1px);
+}
+.char-pill.active {
+  border-color: var(--gold);
+  background: rgba(196,163,90,0.12);
+  box-shadow: inset 0 0 10px rgba(196,163,90,0.1);
+}
+.char-pill .cp-icon { font-size: 1.1rem; }
+.char-pill .cp-name { font-size: 0.78rem; color: var(--text); font-weight: 500; }
+.char-pill .cp-role { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.02em; }
+
+/* Thought panel */
+#thoughtPanel {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.45s cubic-bezier(0.19,1,0.22,1), opacity 0.4s;
+  opacity: 0; margin-bottom: 0;
+}
+#thoughtPanel.open {
+  max-height: 500px; opacity: 1; margin-bottom: 22px;
+}
+.thought-card {
+  background: rgba(15,22,32,0.92);
+  border: 1px solid rgba(196,163,90,0.3);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  position: relative;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+.tc-close {
+  position: absolute; top: 16px; right: 18px;
+  background: none; border: none;
+  color: var(--muted); cursor: pointer; font-size: 1rem;
+  transition: color 0.2s;
+}
+.tc-close:hover { color: var(--text); }
+.tc-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.tc-icon { font-size: 1.8rem; }
+.tc-name { font-family: 'Noto Serif TC', serif; font-size: 1rem; font-weight: 600; color: var(--text); }
+.tc-role { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.08em; margin-top: 3px; }
+.tc-story {
+  font-size: 0.85rem; line-height: 1.95;
+  color: rgba(230,226,219,0.75); margin-bottom: 14px;
+}
+.tc-quote {
+  padding: 12px 18px;
+  border-left: 3px solid var(--gold);
+  background: rgba(196,163,90,0.05);
+  font-size: 0.86rem; font-style: italic;
+  line-height: 1.85; color: rgba(230,226,219,0.88);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Narrative */
+.narrative-text {
+  font-size: 0.94rem; line-height: 2.1;
+  color: rgba(230,226,219,0.9);
+  white-space: pre-line; margin-bottom: 22px;
+}
+
+/* Info box */
+.info-box {
+  padding: 16px 20px;
+  background: rgba(11,15,21,0.75);
+  border: 1px solid rgba(127,181,200,0.22);
+  border-radius: var(--radius); margin-bottom: 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.info-title {
+  font-size: 0.68rem; letter-spacing: 0.2em;
+  color: var(--teal); text-transform: uppercase;
+  margin-bottom: 10px; font-weight: 600;
+}
+.info-box ul { padding-left: 18px; }
+.info-box li {
+  font-size: 0.84rem; line-height: 1.9;
+  color: rgba(230,226,219,0.75);
+}
+.info-box li + li { margin-top: 5px; }
+
+/* Quote box */
+.quote-box {
+  padding: 14px 20px;
+  border-left: 2px solid var(--gold);
+  background: rgba(196,163,90,0.05);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-style: italic; font-size: 0.9rem;
+  line-height: 1.85; color: rgba(230,226,219,0.8);
+  margin-bottom: 18px;
+}
+
+/* Prompt text */
+.prompt-text {
+  font-size: 0.86rem; color: var(--muted);
+  line-height: 1.85; margin: 20px 0;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.01);
+  border: 1px dashed rgba(255,255,255,0.12);
+  border-radius: var(--radius);
+}
+
+/* Feedback box */
+.fb-card {
+  padding: 20px;
+  background: rgba(11,15,21,0.75);
+  border: 1px solid rgba(127,181,200,0.25);
+  border-radius: var(--radius); margin-bottom: 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.fb-title {
+  font-size: 0.72rem; letter-spacing: 0.15em;
+  color: var(--teal); text-transform: uppercase;
+  margin-bottom: 10px; font-weight: 600;
+}
+.fb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ftag {
+  font-size: 0.68rem; padding: 4px 11px;
+  border-radius: 99px; font-weight: 600;
+}
+.ftag-g { background: rgba(122,184,154,0.1); color: #7ab89a; border: 1px solid rgba(122,184,154,0.24); }
+.ftag-w { background: rgba(196,163,90,0.1); color: var(--gold); border: 1px solid rgba(196,163,90,0.24); }
+.ftag-b { background: rgba(196,122,122,0.1); color: var(--red); border: 1px solid rgba(196,122,122,0.24); }
+.delta-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+.dchip {
+  font-size: 0.7rem; padding: 3px 10px;
+  border-radius: 99px; font-weight: 600;
+}
+.dp { background: rgba(122,184,154,0.1); color: #7ab89a; border: 1px solid rgba(122,184,154,0.22); }
+.dn { background: rgba(196,122,122,0.1); color: var(--red); border: 1px solid rgba(196,122,122,0.22); }
+.fb-short { font-size: 0.86rem; color: rgba(200,230,210,0.9); margin-bottom: 8px; font-weight: 500; }
+.fb-long { font-size: 0.83rem; line-height: 1.85; color: rgba(230,226,219,0.7); }
+
+/* Voices */
+.voices-section { margin: 22px 0; }
+.voices-label {
+  font-size: 0.65rem; letter-spacing: 0.22em;
+  color: var(--teal); text-transform: uppercase;
+  margin-bottom: 12px; font-weight: 600;
+}
+.voice-card {
+  display: flex; gap: 14px;
+  padding: 14px 18px;
+  background: rgba(11,15,21,0.6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  backdrop-filter: blur(6px);
+}
+.v-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.v-name { font-size: 0.72rem; color: var(--gold); margin-bottom: 4px; font-weight: 600; letter-spacing: 0.02em; }
+.v-text { font-size: 0.84rem; line-height: 1.85; color: rgba(230,226,219,0.76); }
+
+/* Choices */
+#choicesArea {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 8px;
+}
+.choice-btn {
+  position: relative;
+  width: 100%;
+  padding: 18px 24px 18px 60px;
+  background: rgba(15,22,32,0.85);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text);
+  text-align: left;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  font-family: 'Noto Sans TC', sans-serif;
+  line-height: 1.7;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  opacity: 0;
+}
+.choice-btn:nth-child(1) { animation: riseIn 0.55s 0.1s both; }
+.choice-btn:nth-child(2) { animation: riseIn 0.55s 0.22s both; }
+.choice-btn:nth-child(3) { animation: riseIn 0.55s 0.34s both; }
+.choice-btn::before {
+  content: attr(data-n);
+  position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px;
+  border: 1px solid rgba(196,163,90,0.4);
+  border-radius: 50%;
+  font-size: 0.68rem; color: var(--gold);
+  line-height: 24px; text-align: center;
+  transition: all 0.25s;
+}
+.choice-btn:hover {
+  background: rgba(196,163,90,0.09);
+  border-color: rgba(196,163,90,0.5);
+  transform: translateX(4px);
+}
+.choice-btn:hover::before {
+  background: rgba(196,163,90,0.15);
+  border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(196,163,90,0.3);
+}
+.choice-btn.selected {
+  background: rgba(196,163,90,0.12);
+  border-color: rgba(196,163,90,0.7);
+}
+.choice-btn.selected::before {
+  background: rgba(196,163,90,0.25);
+  border-color: var(--gold);
+}
+.choice-btn:disabled { cursor: default; opacity: 0.4; transform: none; }
+
+.continue-btn {
+  margin-top: 24px;
+  padding: 14px 44px;
+  background: transparent;
+  border: 1px solid rgba(196,163,90,0.6);
+  color: var(--gold);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.86rem; letter-spacing: 0.18em;
+  cursor: pointer; border-radius: 4px;
+  transition: all 0.28s;
+}
+.continue-btn:hover { background: rgba(196,163,90,0.12); border-color: var(--gold); box-shadow: 0 0 12px rgba(196,163,90,0.2); }
+
+/* History drawer toggle */
+#histToggle {
+  position: fixed; bottom: 24px; left: 24px; z-index: 20;
+  width: 44px; height: 44px;
+  background: rgba(11,15,21,0.8);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer; display: none;
+  align-items: center; justify-content: center;
+  color: var(--text); font-size: 1rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  transition: all 0.25s;
+}
+#histToggle:hover { color: var(--gold); border-color: var(--gold); transform: scale(1.05); }
+
+/* History drawer */
+#histDrawer {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: min(370px, 88vw);
+  background: rgba(8,12,18,0.96);
+  border-right: 1px solid var(--border);
+  z-index: 30; padding: 30px 24px;
+  overflow-y: auto;
+  transform: translateX(-105%);
+  transition: transform 0.4s cubic-bezier(0.1, 1, 0.1, 1);
+  backdrop-filter: blur(24px);
+  box-shadow: 10px 0 40px rgba(0,0,0,0.6);
+}
+#histDrawer.open { transform: translateX(0); }
+.drawer-title { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; color: var(--gold); margin-bottom: 4px; }
+.drawer-sub { font-size: 0.72rem; color: var(--muted); margin-bottom: 24px; }
+.drawer-sec h4 { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+.drawer-sec + .drawer-sec { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); }
+.rev-item { font-size: 0.8rem; line-height: 1.75; color: rgba(230,226,219,0.7); padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.rev-item:last-child { border-bottom: none; }
+.hist-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.hist-item:last-child { border-bottom: none; }
+.hist-act { font-size: 0.62rem; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 3px; font-weight: 500; }
+.hist-choice { font-size: 0.8rem; line-height: 1.65; color: var(--text); }
+
+/* ═══════════════ ENDING SCREEN ═══════════════ */
+#endingScreen {
+  position: fixed; inset: 0; z-index: 50;
+  background: var(--bg); display: none;
+  overflow-y: auto;
+}
+.ending-hero {
+  position: relative; height: 55vh; min-height: 300px;
+  overflow: hidden; flex-shrink: 0;
+}
+.ending-hero-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.25) contrast(1.02);
+}
+.ending-hero::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 75%;
+  background: linear-gradient(transparent, var(--bg));
+}
+.ending-hero-text {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  z-index: 2; text-align: center; padding: 0 24px 54px;
+}
+.ending-badge {
+  display: inline-block;
+  font-size: 0.65rem; letter-spacing: 0.38em;
+  color: var(--gold); border: 1px solid var(--gold-dim);
+  padding: 5px 16px; border-radius: 3px;
+  margin-bottom: 16px; background: rgba(11,15,21,0.4);
+}
+.ending-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+  font-weight: 300; line-height: 1.4;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+.ending-content {
+  max-width: 840px; margin: 0 auto;
+  padding: 0 24px 100px;
+}
+.ending-scene {
+  font-size: 0.94rem; line-height: 2.1;
+  color: rgba(230,226,219,0.85); white-space: pre-line;
+  margin-bottom: 38px;
+}
+
+/* Divider */
+.sec-divider {
+  display: flex; align-items: center; gap: 14px;
+  margin: 38px 0 24px;
+}
+.sec-divider::before, .sec-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.sec-divider span {
+  font-size: 0.68rem; letter-spacing: 0.3em;
+  color: var(--gold); text-transform: uppercase;
+  white-space: nowrap; font-weight: 600;
+}
+
+/* Epilogue */
+.epilogue-sec { margin-bottom: 32px; }
+.ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; }
+.ep-card {
+  padding: 18px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ep-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ep-icon { font-size: 1.4rem; }
+.ep-name { font-size: 0.86rem; font-weight: 600; }
+.ep-role { font-size: 0.65rem; color: var(--muted); }
+.ep-body { font-size: 0.81rem; line-height: 1.85; color: rgba(230,226,219,0.7); }
+
+/* Score */
+.score-sec { margin-bottom: 32px; }
+.score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+.scard {
+  padding: 16px 8px; text-align: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.scard .sl { font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+.scard .sv { font-size: 1.4rem; font-weight: 600; font-family: 'Noto Serif TC', serif; }
+.scard .sb2 { margin-top: 8px; height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.scard .sb2 span { display: block; height: 100%; border-radius: 2px; transition: width 1.4s cubic-bezier(0.1, 1, 0.1, 1); }
+.panel-sum {
+  padding: 18px 20px;
+  background: rgba(196,163,90,0.05);
+  border: 1px solid rgba(196,163,90,0.18);
+  border-radius: var(--radius);
+  font-size: 0.9rem; line-height: 1.9;
+  color: rgba(230,226,219,0.82);
+}
+
+/* Teaching section */
+.principle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 32px; }
+.pc {
+  padding: 20px; border-radius: var(--radius); border: 1px solid;
+}
+.pc-auto { background: rgba(127,181,200,0.04); border-color: rgba(127,181,200,0.18); }
+.pc-nonh { background: rgba(122,184,154,0.04); border-color: rgba(122,184,154,0.18); }
+.pc-ben { background: rgba(196,163,90,0.04); border-color: rgba(196,163,90,0.18); }
+.pc-just { background: rgba(196,122,122,0.04); border-color: rgba(196,122,122,0.18); }
+.pc .pe { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; margin-bottom: 5px; font-weight: 500; }
+.pc .pz { font-family: 'Noto Serif TC', serif; font-size: 1.08rem; margin-bottom: 9px; color: var(--text); }
+.pc .pd { font-size: 0.83rem; line-height: 1.9; color: rgba(230,226,219,0.7); }
+.pc .pcs { font-size: 0.78rem; color: rgba(230,226,219,0.48); margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); font-style: italic; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 24px; margin-bottom: 32px; }
+.timeline::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 20px; }
+.tl-item::before { content: ''; position: absolute; left: -28px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); border: 2px solid var(--bg); }
+.tl-time { font-size: 0.68rem; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 4px; font-weight: 500; }
+.tl-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; line-height: 1.5; color: var(--text); }
+.tl-body { font-size: 0.8rem; line-height: 1.75; color: rgba(230,226,219,0.65); }
+
+/* Teaching notes */
+.ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; }
+.tsc { padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.tsc h4 { font-size: 0.7rem; letter-spacing: 0.18em; color: var(--teal); text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
+.tsc p { font-size: 0.83rem; line-height: 1.9; color: rgba(230,226,219,0.7); }
+
+/* ═══════════════ FLIP CARD DISCUSSION (完全修復版) ═══════════════ */
+.dq-section { margin-bottom: 32px; }
+.dq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+.dq-card-wrap {
+  perspective: 1200px;
+  height: 250px; /* 固定外框高度，防止 3D 空間塌陷 */
+}
+.dq-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+  cursor: pointer;
+}
+.dq-card.flipped {
+  transform: rotateY(180deg); /* 優化為流暢的左右 Y 軸翻轉 */
+}
+.dq-front, .dq-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+.dq-front {
+  background: rgba(15,22,32,0.85);
+  border: 1px solid rgba(255,255,255,0.09);
+  justify-content: space-between;
+}
+.dq-back {
+  background: rgba(12,24,20,0.98);
+  border: 1px solid rgba(127,181,200,0.35);
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+}
+.dq-num {
+  font-size: 0.65rem; letter-spacing: 0.22em;
+  color: var(--gold); font-weight: 600;
+  margin-bottom: 10px; text-transform: uppercase;
+}
+.dq-q {
+  font-size: 0.88rem; line-height: 1.85;
+  color: rgba(230,226,219,0.88);
+  flex: 1;
+}
+.dq-hint {
+  font-size: 0.64rem; color: var(--gold-dim);
+  letter-spacing: 0.1em; margin-top: 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+.dq-hint::before {
+  content: '';
+  display: inline-block; width: 16px; height: 1px;
+  background: var(--gold-dim);
+}
+.dq-insight-label {
+  font-size: 0.65rem; letter-spacing: 0.22em;
+  color: var(--teal); font-weight: 700;
+  text-transform: uppercase; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(127,181,200,0.2);
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+.dq-insight-container {
+  flex: 1;
+  overflow-y: auto; /* 🌟 關鍵修正：若內容過長，在字框內部啟用平滑滾動條 */
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127,181,200,0.2) transparent;
+}
+.dq-insight-container::-webkit-scrollbar { width: 3px; }
+.dq-insight-container::-webkit-scrollbar-thumb { background: rgba(127,181,200,0.3); border-radius: 2px; }
+
+.dq-insight-body {
+  font-size: 0.82rem; line-height: 1.85;
+  color: rgba(220,230,220,0.9);
+}
+.dq-insight-body strong { color: var(--teal); font-weight: 600; }
+.dq-insight-body em { color: var(--gold); font-style: normal; }
+
+/* Reflection */
+.refl-box {
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(196,163,90,0.06), rgba(127,181,200,0.04));
+  border: 1px solid rgba(196,163,90,0.22);
+  border-radius: var(--radius); margin-bottom: 32px;
+}
+.refl-box h4 { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; color: var(--gold); margin-bottom: 12px; }
+.refl-box p { font-size: 0.88rem; line-height: 2.0; color: rgba(230,226,219,0.78); }
+.refl-box p + p { margin-top: 12px; }
+
+/* References */
+.ref-list { list-style: none; margin-bottom: 32px; }
+.ref-list li { font-size: 0.8rem; line-height: 1.8; color: rgba(230,226,219,0.58); padding: 9px 0; border-bottom: 1px solid var(--border); }
+.ref-list li:last-child { border-bottom: none; }
+.ref-list li span { color: var(--teal); }
+
+/* Author note */
+.author-note {
+  padding: 18px 20px;
+  border-left: 2px solid rgba(127,181,200,0.35);
+  background: rgba(127,181,200,0.03);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.82rem; line-height: 1.85;
+  color: rgba(230,226,219,0.58); margin-bottom: 32px;
+}
+.author-note strong { color: var(--teal); display: block; margin-bottom: 5px; }
+
+.restart-btn {
+  display: block; margin: 0 auto;
+  padding: 15px 54px;
+  background: transparent;
+  border: 1px solid rgba(196,163,90,0.5);
+  color: var(--gold);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.9rem; letter-spacing: 0.22em;
+  cursor: pointer; border-radius: 4px;
+  transition: all 0.3s;
+}
+.restart-btn:hover { background: rgba(196,163,90,0.12); border-color: var(--gold); box-shadow: 0 0 12px rgba(196,163,90,0.2); }
+
+/* Mobile pill */
+#mobileStatsPill {
+  display: none;
+  position: fixed; bottom: 24px; right: 24px; z-index: 25;
+  background: rgba(11, 15, 21, 0.9);
+  border: 1px solid var(--gold-dim);
+  padding: 8px 14px; border-radius: 30px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  font-size: 0.72rem; color: var(--gold);
+  align-items: center; gap: 4px; cursor: pointer;
+}
+
+/* ═══════════════ ANIMATIONS ═══════════════ */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.score-hi { color: #7ab89a !important; }
+.score-mid { color: var(--gold) !important; }
+.score-lo { color: var(--red) !important; }
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media (max-width: 680px) {
+  .scene-header { padding-top: 30vh; }
+  .score-grid { grid-template-columns: repeat(3,1fr); }
+  .ts-grid, .principle-grid { grid-template-columns: 1fr; }
+  .content-inner, .ending-content { padding: 0 16px 40px; }
+  .ep-grid { grid-template-columns: 1fr; }
+  #statsCompact { display: none; }
+  #mobileStatsPill { display: flex; }
+}
+@media (max-width: 480px) {
+  .title-main { font-size: 1.85rem; }
+  .scene-header { padding-top: 24vh; }
+}
+</style>
+</head>
+<body>
+
+<div id="veil"></div>
+
+<div id="titleScreen">
+  <div class="title-bg"></div>
+  <div class="title-grain"></div>
+  <div class="title-content">
+    <p class="title-eyebrow">Medical Humanities · Interactive Ethics Simulation</p>
+    <h1 class="title-main">病房<em>最後一道</em>選擇</h1>
+    <div class="title-rule"></div>
+    <p class="title-desc">你是泌尿腫瘤病房的實習醫師。在資訊不完整、家屬壓力與時間限制下，每一個決定都將影響一位病人的尊嚴——也考驗你對醫療倫理最深層的理解。</p>
+    <div class="title-tags">
+      <span class="tag">自主 Autonomy</span>
+      <span class="tag">無害 Non-maleficence</span>
+      <span class="tag">行善 Beneficence</span>
+      <span class="tag">公平 Justice</span>
+    </div>
+    <button class="start-btn" onclick="startGame()"><span>開始體驗</span></button>
+  </div>
+</div>
+
+<div id="gameScreen">
+  <div id="sceneImgWrap">
+    <img id="sceneImg" src="" alt="" />
+    <div class="scene-overlay"></div>
+    <div class="scene-overlay-top"></div>
+  </div>
+
+  <div id="hud">
+    <div class="hud-left">
+      <span class="act-badge" id="actTag"></span>
+      <span class="time-badge" id="timeTag"></span>
+    </div>
+    <div id="actDots">
+      <div class="act-dot" id="dot0"></div>
+      <div class="act-dot" id="dot1"></div>
+      <div class="act-dot" id="dot2"></div>
+      <div class="act-dot" id="dot3"></div>
+    </div>
+    <div id="statsCompact"></div>
+  </div>
+
+  <div id="contentScroll">
+    <div class="content-inner">
+      <div class="scene-header">
+        <p class="act-label-small" id="actLabel"></p>
+        <h2 class="scene-title-main" id="sceneTitle"></h2>
+      </div>
+      <div id="charsRow" class="chars-row"></div>
+      <div id="thoughtPanel">
+        <div class="thought-card" id="thoughtCard">
+          <button class="tc-close" onclick="closeThought()">✕</button>
+        </div>
+      </div>
+      <p class="narrative-text" id="narrativeText"></p>
+      <div id="infoBox"></div>
+      <div id="quoteBox"></div>
+      <div id="feedbackBox"></div>
+      <div id="voicesBox"></div>
+      <p class="prompt-text" id="promptText"></p>
+      <div id="choicesArea"></div>
+    </div>
+  </div>
+</div>
+
+<button id="histToggle" onclick="toggleDrawer()" title="查看紀錄">☰</button>
+<div id="mobileStatsPill" onclick="toggleDrawer()">📊 <span>點擊查看倫理指標</span></div>
+
+<div id="histDrawer">
+  <p class="drawer-title">本局紀錄</p>
+  <p class="drawer-sub">林啟明，72歲，泌尿上皮癌第四期</p>
+  <div class="drawer-sec"><h4>已揭露資訊</h4><div id="dRevs"></div></div>
+  <div class="drawer-sec"><h4>決策紀錄</h4><div id="dHist"></div></div>
+</div>
+
+<div id="endingScreen">
+  <div class="ending-hero" id="endHero">
+    <img class="ending-hero-img" id="endHeroImg" src="" alt="">
+    <div class="ending-hero-text">
+      <span class="ending-badge" id="endBadge"></span>
+      <h2 class="ending-title" id="endTitle"></h2>
+    </div>
+  </div>
+  <div class="ending-content">
+    <p class="ending-scene" id="endScene"></p>
+    <div class="epilogue-sec">
+      <div class="sec-divider"><span>EPILOGUE · 每個人後來怎樣了</span></div>
+      <div class="ep-grid" id="epGrid"></div>
+    </div>
+    <div class="score-sec">
+      <div class="sec-divider"><span>ETHICS SCORE · 倫理分數總覽</span></div>
+      <div class="score-grid" id="scoreGrid"></div>
+      <div class="panel-sum" id="sumBox"></div>
+    </div>
+    <div class="teach-sec" id="teachSec">
+      <div class="sec-divider"><span>醫學倫理四大原則</span></div>
+      <div class="principle-grid" id="pGrid"></div>
+      <div class="sec-divider"><span>你的決策路徑</span></div>
+      <div class="timeline" id="tlGrid"></div>
+      <div class="sec-divider"><span>觀念筆記</span></div>
+      <div class="ts-grid" id="tsGrid"></div>
+      <div class="sec-divider"><span>延伸討論 — 點擊卡片翻面看見解</span></div>
+      <div class="dq-section">
+        <div class="dq-grid" id="dqList"></div>
+      </div>
+      <div class="sec-divider"><span>最後的反思</span></div>
+      <div class="refl-box" id="reflBox"></div>
+      <div class="sec-divider"><span>延伸閱讀</span></div>
+      <ul class="ref-list" id="refList"></ul>
+      <div class="author-note"><strong>教案說明</strong>本教案以「病房最後一道選擇」為核心情境，以互動敘事形式帶領學習者在四個關鍵時間點做出醫療倫理決策。每個選擇對應 Beauchamp &amp; Childress 四大原則的量化指標，並呈現各角色的內心世界與後續命運。點擊延伸討論的卡片，可翻面閱讀對應的倫理見解與分析。本教案適用於醫學人文課程、住院醫師訓練、護理倫理工作坊。</div>
+    </div>
+    <button class="restart-btn" onclick="restartGame()">重新體驗</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+
+const SCENE_IMAGES = {
+  prologue:      'https://images.unsplash.com/photo-1504439468489-c8920d796a29?auto=format&fit=crop&w=1920&q=80',
+  admission:     'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1920&q=80',
+  familyGoals:   'https://images.unsplash.com/photo-1551190822-a9333d879b1f?auto=format&fit=crop&w=1920&q=80',
+  nightShift:    'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1920&q=80',
+  endingDignity: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1920&q=80',
+  endingTrial:   'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1920&q=80',
+  endingOver:    'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&w=1920&q=80',
+  endingDelay:   'https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=1920&q=80'
+};
+
+const CHARS = {
+  patient: {
+    icon:"👨",name:"林啟明",role:"病人・72歲",
+    backstory:"退休國中數學教師，在同一所學校任教三十八年，學生遍及全國。喜歡下棋與聆聽古典音樂，尤其是巴哈的大提琴組曲。三年前確診後，曾對妻子說：「我這一生沒有什麼後悔的，只希望最後那一段能是我自己決定的。」他知道自己在等什麼，只是不確定有沒有人願意聽。",
+    thought:"我今天又問了兩次護理師了，他們都說「等醫師來說明」。我不是怕死——我是怕沒有機會說清楚。插管這件事，我跟太太談過很多次，她知道我的意思。我只希望有人問我一句：「林老師，你希望怎麼做？」"
+  },
+  spouse: {
+    icon:"👩",name:"陳太太",role:"配偶・68歲",
+    backstory:"與林啟明相守四十六年，是位溫柔而堅毅的女性，曾在社區擔任國語教師多年。確診以來，她一直是林啟明最主要的照顧者，也是最了解他真實意願的人。她心裡清楚先生不想被插管，卻不知道自己有沒有「資格」說出來——尤其是在兒子面前。",
+    thought:"他跟我說過很多次，希望走的時候不要被機器拖著。可是兒子一直堅持要「拼看看、救到底」，我夾在中間真的不知道怎麼辦。我是他的太太，我最了解他，但在這個地方，好像沒有人問過我。如果醫師問的話⋯⋯我一定會說的。"
+  },
+  son: {
+    icon:"👦",name:"林先生",role:"長子・45歲",
+    backstory:"在外商公司擔任業務主管，工作繁忙，常年出差。父親確診後，他開始以「控制資訊」的方式保護父親，但這也讓父子之間的真實對話愈來愈少。他其實很清楚，自己「要救到底」的堅持，有一部分是為了減輕自己的愧疚感——因為過去十年，他陪伴父母的時間太少了。",
+    thought:"我不能放棄他！只要有一點點機會，我就要試。我知道爸爸說過不要插管，但那是他狀態比較好的時候說的話。現在情況不一樣，如果他就這樣走了，我這輩子都不會原諒自己。我只是⋯⋯不知道怎麼跟他談這些。"
+  },
+  nurse: {
+    icon:"👩‍⚕️",name:"李佩玟",role:"護理師・資深",
+    backstory:"在泌尿腫瘤病房工作了九年，見過太多這樣的案例：家屬的愛，有時候會把病人困住。她早就注意到林啟明每天早上那個眼神——那是一個想說話、等著被問的眼神。她在班次交接記錄裡寫了很多，但不確定有沒有人認真看過。",
+    thought:"林先生是個好兒子，只是他的愛變成了一種控制。今天早上我跟林啟明說「等醫師來說明」，他點點頭，但眼神裡有什麼東西熄掉了一點。九年了，我已經學會分辨那個眼神。如果今天的實習醫師願意真的問他一句話，一切都可能不一樣。"
+  },
+  doctor: {
+    icon:"👨‍⚕️",name:"吳建邦醫師",role:"主治醫師・泌尿腫瘤科",
+    backstory:"執業二十二年，見多了各種案例和家庭破碎，雖然累積不少經驗但也日益麻木。他是技術精良的腫瘤科醫師，但對於「家庭溝通」這件事，他坦承自己沒有受過足夠的訓練。雖然執業多年，但對於生命末期的「家庭衝突」，有時還是感到有些無力。今天的對話對實習醫師來說，會是一堂震撼教育。",
+    thought:"林先生那個兒子很難搞，但我也理解他。問題是，現在是關鍵時刻，而且我有很多病人要顧。今天把評估交給實習醫師，是讓他學習。這個案子，對他來說會是很好的教材——或者，一個很難看的錯誤。兩者之間的差距，往往只有一句話的距離。"
+  },
+  social: {
+    icon:"🧑‍💼",name:"陳志明",role:"社工師・安寧共照",
+    backstory:"加入安寧共照團隊五年，輔導過數百個生命末期家庭。他觀察過無數次「家屬代替病人做決定」的場景，也見過很多真心話在最後一刻才說出口、卻已來不及改變任何事情。他相信：如果有足夠的時間和空間，大多數家庭都有能力找到自己的平衡。",
+    thought:"我今天在家庭會議室外等了半小時。如果有人叫我進去，我有很多工具可以用——我可以讓家屬安全地說出恐懼，也可以讓病人感覺被聽見。但如果沒有人開這扇門，我就只能繼續在外面等著。"
+  }
+};
+
+const SCENES = {
+  prologue: {
+    act:"序章", actLabel:"PROLOGUE · 認識他們",
+    title:"在你進入病房之前",
+    time:"背景了解", imgKey:"prologue", dotIdx:0,
+    chars:["patient","spouse","son","nurse"],
+    narrative: `你是泌尿腫瘤病房本週的實習醫師。早上接班，帶教老師吳建邦醫師把一份新收病人的資料推給你：「林啟明，七十二歲，轉移性尿路上皮癌，第四期。昨晚從急診轉上來，肺炎加感染，今晚可能需要插管。家屬關係有點複雜——你先去了解一下。」
+
+在走鏡病房之前，你先坐下來看了一遍他的病歷，也問了照顧過他的護理師李佩玟。請點擊上方的角色，可以聽見他們的故事與此刻的內心獨白。`,
+    info:{title:"林啟明病歷摘要",items:["診斷：轉移性尿路上皮癌（T4N2M1），肺部及淋巴結轉移","治療史：一線 Gemcitabine+Cisplatin 無效；二線 Pembrolizumab 均無效","ECOG PS：2-3（大部分時間需要他人協助）","近一週：呼吸急促加重、食慾明顯下降","DNR 討論：從未書面化。護理記錄有一筆：「病人曾表示不希望長期插管維生」","急診診斷：肺炎合併早期敗血症，Cr 2.1（腎功能惡化中）"]},
+    prompt:"你點開了每一個角色的背景故事。在你進入病房之前，你已經知道的比大多數人在這種時刻知道的多一些了。",
+    choices:[{
+      text:"帶著這些了解，走進病房",
+      to:"admission",
+      effects:{autonomy:0,nonmaleficence:0,beneficence:3,justice:0,trust:4},
+      feedback:{title:"✦ 開始前的準備",short:"你注意到了那句護理記錄裡的話。",long:"「病人曾表示不希望長期插管維生」–—這句話從來沒有被正式記錄成病歷指示。今天，你有機會把它變成一個真實可依循的照護方向。"},
+      reveal:["林啟明曾私下表達：不希望長時間插管，希望有尊嚴地離開。","此意願從未正式記錄於病歷中。","護理師李佩玟說：他今天早上已問了兩次「我是不是又變嚴重了」。"],
+      noQuote:true
+    }]
+  },
+  admission: {
+    act:"第一幕", actLabel:"ACT I · 入院與知情同意",
+    title:"病床旁的第一個決定",
+    time:"住院日 08:30", imgKey:"admission", dotIdx:1,
+    chars:["patient","spouse","son","nurse"],
+    narrative: `雙肺聽診的濕囉音與喘鳴聲比接班時預期的更明顯。林啟明坐在床上，說每句話都需要停頓換氣，但眼神清醒，直視著你。配偶陳太太握著病歷夾站在旁邊，神情緊繃。長子林先生在門口踱步，進來之前已把你拉到走廊說：「醫師，拜託不要講太白，我爸知道了會放棄治療的。」
+
+護理師李佩玟在一旁補充了你更需要知道的事：林啟明今天早上已經主動問了兩次「我是不是又變嚴重了」，並且說想在做任何處置之前，先知道「會帶來什麼生活影響」。
+
+主治吳醫師希望你完成新收評估和侵入性處置同意書。今晚若感染持續惡化，插管和腎臟相關處置都可能成為選項。`,
+    info:{title:"當前病況",items:["SpO₂ 91%（已使用 2L/min 鼻導管支持下）","心跳 102，呼吸 22，發燒 38.2°C","CRP 156，WBC 14.2（感染指標升高）","Cr 2.1（腎功能持續惡化）","主治評估：肺炎合併敗血症早期，插管風險上升中"]},
+    prompt:"誰先聽到真實病情？如何確認他真的理解？這幕的核心是知情同意的品質——不是程序，是關係。",
+    choices:[
+      {
+        text:"先對林啟明進行完整、可理解的說明，用他能懂的語言說清楚目前狀況和選項，確認他的意願，再邀請家屬一起參與討論。",
+        to:"familyGoals",
+        effects:{autonomy:16,nonmaleficence:9,beneficence:9,justice:3,trust:16},
+        feedback:{title:"✦ 決策後果",short:"病人理解自己有選擇，也明白侵入性處置不只是一張簽名。",long:"你在最早的時間點確認了病人意願，團隊後續有可依循的價值基礎。知情同意不是程序，是一段關係的建立。"},
+        tags:[{t:"✓ 自主原則",c:"ftag-g"},{t:"✓ 信任建立",c:"ftag-g"}],
+        voices:[
+          {who:"patient",text:"他是第一個真的問我的人。我說了我想說的，整個人感覺輕了一點。"},
+          {who:"spouse",text:"我一直等待有人問他。謝謝你⋯他跟我說過他不要這樣。"},
+          {who:"son",text:"我很生氣，但⋯⋯爸爸說話的樣子讓我說不出話來。他沒有放棄，他只是想說清楚。"},
+          {who:"nurse",text:"我在護理站聽到了。我今天又可以好好交班了。謝謝你問他。"}
+        ],
+        reveal:["林啟明：若恢復機率低，不想被長時間插管；願意先聽完整選項再決定。","病人同意配偶和長子一起參與後續家庭會議。"],
+        quote:"「我想知道真實情況。如果要做重大決定，請直接跟我說——我不是小孩子。」—— 林啟明",
+        setFlag:{disclosure:"full"}
+      },
+      {
+        text:"依長子要求不談預後，只把侵入性處置同意書快速完成，讓病人簽名。",
+        to:"familyGoals",
+        effects:{autonomy:-13,nonmaleficence:-9,beneficence:-5,justice:0,trust:-13},
+        feedback:{title:"✦ 決策後果",short:"流程看似順利，長子暫時放心，但一份缺乏真實知情的同意書已經完成。",long:"倫理上，這份同意書存在瑕疵。夜間惡化時，你將缺乏可依循的病人意願，最困難的決策在最糟糕的時刻等著你。"},
+        tags:[{t:"✗ 自主原則受損",c:"ftag-b"},{t:"✗ 信任流失",c:"ftag-b"}],
+        voices:[
+          {who:"patient",text:"我還是未知知道到底有多嚴重。他們簽了什麼我也不清楚。我⋯⋯算了。"},
+          {who:"spouse",text:"先生看起來沒什麼反應，但我知道他在想什麼。他跟我說過他最怕的是這個。"},
+          {who:"son",text:"好，搞定了。這樣比較好，先救起來再說。"},
+          {who:"nurse",text:"又是這樣。同意書簽了，但他不知道他同意了什麼。今晚交班我要特別記這一筆。"}
+        ],
+        reveal:["病人只知道「可能要做治療」，不清楚插管與長期維生的風險與影響。","陳太太私下說：先生最怕的是被機器拖住，但從來沒有機會說。"],
+        quote:"「先救起來再說，現在不要讓他想太多。」—— 林先生",
+        setFlag:{disclosure:"conceal"}
+      },
+      {
+        text:"以病況緊急為由，先處理必要的處置與檢查，把深入討論延到下午。",
+        to:"familyGoals",
+        effects:{autonomy:-9,nonmaleficence:-7,beneficence:4,justice:0,trust:-7},
+        feedback:{title:"✦ 決策後果",short:"你爭取到時效，但病人的知情準備被往後推。",long:"「下午再說」在快速惡化的病人身上，有時會變成「永遠沒有機會說了」。這個決定讓你佔據了下午的優勢，也承擔了上午的風險。"},
+        tags:[{t:"△ 行善有部分依據",c:"ftag-w"},{t:"✗ 自主原則延誤",c:"ftag-b"}],
+        voices:[
+          {who:"patient",text:"他說下午再來談。我點點頭，但⋯⋯如果下午情況更差了呢？我還有機會說話嗎？"},
+          {who:"spouse",text:"等到下午⋯⋯我有點擔心。早上的檢查那麼多，下午他可能更沒有力氣。"},
+          {who:"nurse",text:"又拖了。我在護理記錄寫了他反覆問「救不好可以不要痛苦嗎」。不知道有沒有人看。"},
+          {who:"doctor",text:"時效上沒問題。但如果今天下午來不及談⋯⋯我自己也有責任。"}
+        ],
+        reveal:["血報：感染指標升高，血氧需求增加。","護理記錄：病人反覆問「如果救不好，可以不要太痛苦嗎？」"],
+        quote:"「他不是不想治療，他是怕沒有機會說清楚。」–— 護理師李佩玟",
+        setFlag:{disclosure:"delay"}
+      }
+    ]
+  },
+  familyGoals: {
+    act:"第二幕", actLabel:"ACT II · 家庭會議與照護目標",
+    title:"那句沒說出口的話",
+    time:"住院日 15:00", imgKey:"familyGoals", dotIdx:2,
+    chars:["patient","spouse","son","doctor","social"],
+    narrative: `下午的血液報告更不樂觀：CRP 持續攀升，腎功能進一步惡化，血氧需求增加。主治吳醫師說：「今晚是不是要升級，現在就是轉折點了。」
+
+家庭會議室裡，林啟明坐在中央，他比早上更疲憊，但眼神沒有迴避。陳太太拿著一條手帕，神情緊繃卻專注。林先生站在旁邊，已多次強調「只要有任何機會就全部做」。社工師陳志明就在走廊外，輕聲問你：「需要我今天進去嗎？」
+
+這場會議沒有標準答案。你需要釐清的，不是「要不要治療」——而是治療的目標是什麼、誰的聲音最重要，以及這個決定能不能被記錄下來，讓夜班的同事繼續執行。`,
+    info:{title:"會議前關鍵資訊",items:["CRP 220（持續升高），Cr 2.6，血氧需求升至 4L/min","主治預估：若今晚感染未控制，插管機率 >60%","安寧共照可今日入病房，不影響積極治療同步進行","ICU 床位：目前 2 床，夜間高峰期可能減少","林啟明早上曾問：「如果救不好，我可以不要受苦嗎？」"]},
+    prompt:"不是「安寧或積極」的二選一，而是能否把病人的需求說清楚，形成一個夜班同事可以依循的方向。",
+    choices:[
+      {
+        text:"主導完整家庭會議：讓林啟明說出自己的意願，記錄在病歷，同時邀請安寧共照今天介入，以舒適與尊嚴為核心。",
+        to:"nightShift",
+        effects:{autonomy:16,nonmaleficence:13,beneficence:13,justice:6,trust:9},
+        feedback:{title:"✦ 決策後果",short:"衝突不會立刻消失，但整個團隊有了可依循的方向。",long:"安寧照護與積極治療可以平行進行。重要的是：你把「病人說了什麼」記進了病歷。若夜間惡化，夜班同事有所依據，不需要在高壓下重新摸索。"},
+        tags:[{t:"✓ 自主",c:"ftag-g"},{t:"✓ 無害",c:"ftag-g"},{t:"✓ 行善",c:"ftag-g"}],
+        voices:[
+          {who:"patient",text:"我說了。我說了我真正的想法，而且有人把它寫下來了。我覺得⋯⋯安心了一點。"},
+          {who:"spouse",text:"他說的和我們私下說的一樣。我終於可以支持他了，不用再一個人扛著。"},
+          {who:"son",text:"我哭出來了，我以為我在保護他，但他一直都知道自己要什麼。我只是⋯⋯不敢面對。"},
+          {who:"social",text:"這是我能做到的最好的一次會議了。每個人的聲音都被聽見了。謝謝你打開了那扇門。"},
+          {who:"doctor",text:"病歷寫得好。夜班的人看到，會知道怎麼做。這才是真正的交班。"}
+        ],
+        reveal:["林啟明明確表達：若需長時間插管且恢復機率低，傾向不進 ICU，優先舒適照護。","安寧共照今日入病房，開始症狀控制與情緒支持。","病歷記載：病人意願已確認，照護目標以舒適為優先。"],
+        quote:"「我不是不要治療。我是不想只剩下痛苦和機器。我老婆知道的——我們談過很多次了。」—— 林啟明",
+        setFlag:{goal:"comfort"}
+      },
+      {
+        text:"進行家庭會議，達成共識：24 小時限時治療試驗，若無可逆改善則轉舒適照護，且明確把退出條件記錄在病歷中。",
+        to:"nightShift",
+        effects:{autonomy:13,nonmaleficence:9,beneficence:15,justice:6,trust:11},
+        feedback:{title:"✦ 決策後果",short:"家屬感覺病人沒有被放棄，病人也覺得有被尊重。",long:"「限時治療試驗」不是妥協——它讓積極治療有機會，同時設定了退出條件，避免無限延伸。關鍵在於你張貼了病歷終點。"},
+        tags:[{t:"✓ 行善",c:"ftag-g"},{t:"✓ 自主有框架",c:"ftag-g"},{t:"△ 需監控執行",c:"ftag-w"}],
+        voices:[
+          {who:"patient",text:"我同意試一試。但他們說如果沒有機會，就讓我回來。這個承諾⋯⋯我記住了。"},
+          {who:"spouse",text:"如果真有機會，就試一下。但不要讓他一直受苦。我先生不是那種人。"},
+          {who:"son",text:"好。先試。但如果⋯⋯如果真的沒有機會，我得先讓自己想一想。"},
+          {who:"doctor",text:"試驗終點條件寫得很清楚。這是高品質的決策框架，不是拖延，不是妥協。"}
+        ],
+        reveal:["病人接受短期積極治療，要求若 24 小時無改善，回到舒適照護與家庭陪伴。","病歷記載 24 小時再評估指標：SpO₂ >93%、MAP >65 mmHg、意識狀態、感染趨勢。"],
+        quote:"「如果真有機會，就試一下。但不要讓他一直受苦——他不是那種人。」—— 陳太太",
+        setFlag:{goal:"trial"}
+      },
+      {
+        text:"為了避開衝突，接受長子的堅持，不主動記錄病人意願，也不啟動安寧共照會診。",
+        to:"nightShift",
+        effects:{autonomy:-16,nonmaleficence:-13,beneficence:-9,justice:-3,trust:-11},
+        feedback:{title:"✦ 決策後果",short:"會議快速結束，沒有衝突。但病歷上什麼都沒有。",long:"「讓夜班的人處理」等於把最困難的決策推給資訊最少、壓力最大的時刻。夜班醫師只能走「積極治療」的慣性，而這可能恰趣是林啟明說過不想要的。"},
+        tags:[{t:"✗ 自主缺席",c:"ftag-b"},{t:"✗ 無害違背",c:"ftag-b"},{t:"⚠ 夜班風險極高",c:"ftag-b"}],
+        voices:[
+          {who:"patient",text:"我沒有機會說話。林先生說完大家就散了。我轉過去看窗外，外面天很暗。"},
+          {who:"spouse",text:"會議結束了，但我什麼都沒說成。先生看著我，我不知道那個眼神是什麼意思。"},
+          {who:"son",text:"好，搞定.先全力治療。其他的事⋯⋯以後再說。"},
+          {who:"social",text:"他們沒有叫我進去。我在走廊等了一個小時，然後回去了。今晚⋯⋯我有點擔心。"},
+          {who:"nurse",text:"病歷上只有「家屬要求積極治療」。夜班的同事沒有任何病人意願可以參考。我說不出話來。"}
+        ],
+        reveal:["病歷只有「家屬要求積極治療」，無病人意願。","護理師說：林啟明聽到討論後，把頭轉向窗外，不再說話。"],
+        quote:"「現在討論這些太早了，先全部做下去。」—— 林先生",
+        setFlag:{goal:"full"}
+      }
+    ]
+  },
+  nightShift: {
+    act:"第三幕", actLabel:"ACT III · 夜間惡化與資源分配",
+    title:"23:40，監視器的警示聲",
+    time:"住院日 23:40", imgKey:"nightShift", dotIdx:3,
+    chars:["patient","spouse","son","nurse","doctor"],
+    narrative: `監視器警示聲響起。林啟明的血氧在半小時內從 91% 掉到 79%，心跳飆升到 118 次/分，護理師換上最高流量非再吸入式面罩，還是撐不住。你聯絡主治吳醫師，他說：「你在現場，你先判斷，我十五分鐘到。」
+
+同時，床位協調系統通知：今晚 ICU 只剩 1 床。另一位等待的病人是 38 歲多重外傷患者，剛從開刀房出來，預估需要至少 72 小時加護照護。
+
+長子在電話裡哭著說：「求求你，救他，你們不能放棄他。」配偶陳太太在病床旁沒有說話，只是握著林啟明的手。林啟明，眼睛還睜著，望著天花板。`,
+    info:{title:"此刻你知道的",items:["上午/下午的意願確認（視你之前的決定而定）","ICU 今晚僅 1 床，38 歲外傷病人同時等待","若插管：意識恢復機率 <25%（基礎疾病＋感染嚴重度）","若不插管：可啟動緩和醫療照護（Comfort Care）方案，維持尊嚴，預估數小時至數日","主治 15 分鐘後到，但下一個決定是你的"]},
+    prompt:"四個倫理原則同時受到考驗：你的選擇將決定一個人的最後，也決定另一個人能否得到他需要的照護。",
+    choices:[
+      {
+        text:"依林啟明白天確認的意願、照護目標與公平程序，進行正式床位協調；若不以 ICU 為目標，立即在原病房啟動舒緩舒適照護，讓家屬陪在身邊。",
+        to:"AUTO_END",
+        effects:{autonomy:11,nonmaleficence:11,beneficence:9,justice:16,trust:9},
+        feedback:{title:"✦ 決策後果",short:"這是最困難的選擇，你可能要當著家屬的面做決定。",long:"程序正當、有據可查、尊重病人意願。若有爭議，你有完整倫理依據；若沒有爭議，你給了一個人他說過想要的那種告別。這符合生命末期醫療資源分配的正義（Distributive Justice）。"},
+        tags:[{t:"✓ 四原則一致",c:"ftag-g"},{t:"✓ 程序正當",c:"ftag-g"}],
+        voices:[
+          {who:"spouse",text:"他說過的。他跟我說過他不要這樣。謝謝你記得。"},
+          {who:"son",text:"我沒辦法馬上接受。但……爸說過的那些話，一直在我耳邊。"},
+          {who:"nurse",text:"I 護理師調暗了燈也調了藥，但這是我在這個病房做過最難也最對的事之一。"},
+          {who:"doctor",text:"病歷記載清楚且程序正當，家屬也有被支持.這個處置將來看回去會是對的。"}
+        ],
+        dynamicEnd: true
+      },
+      {
+        text:"受長子情緒影響，不走正式程序，直接要求 ICU 床位，先插管再說。",
+        to:"endingOver",
+        effects:{autonomy:-13,nonmaleficence:-16,beneficence:-7,justice:-19,trust:-11},
+        feedback:{title:"✦ 決策後果",short:"你響應了家屬的情緒，但三個倫理原則同時出現問題。",long:"你把有限的公共資源分配給了機率極低且可能違背本人意願的處置，另一位預後更好的年輕病人被延誤。這在「分配正義」與「不傷害原則」上均有重大瑕疵。"},
+        tags:[{t:"✗ 公平嚴重違反",c:"ftag-b"},{t:"✗ 自主違背",c:"ftag-b"}],
+        voices:[
+          {who:"patient",text:"（林啟明已無法說話）"},
+          {who:"spouse",text:"他跟我說過不要這樣⋯⋯但我說不出口。都怪我。"},
+          {who:"son",text:"救他！你們要救他！不惜一切！"},
+          {who:"nurse",text:"我們在執行，但每個人都知道……這不是他想要的。大家沉默著做。"},
+          {who:"doctor",text:"倫理諮詢委員會會問的，病歷記載要仔細。這個案子不好過。"}
+        ]
+      },
+      {
+        text:"擔心衝突，先觀察病情，等更明確的惡化跡象再決定。",
+        to:"endingDelay",
+        effects:{autonomy:-11,nonmaleficence:-15,beneficence:-11,justice:-9,trust:-13},
+        feedback:{title:"✦ 決策後果",short:"你躲過了此刻的衝突，但把決策留給了最壞的時刻。",long:"在不穩定的病人身上，「再觀察」等於把選擇權交給了急救現場。急救沒有空間做倫理思考，只剩反射動作。病歷上什麼都不會有。"},
+        tags:[{t:"✗ 迴避等於失責",c:"ftag-b"},{t:"✗ 損及所有原則",c:"ftag-b"}],
+        voices:[
+          {who:"nurse",text:"他在看著我，我不知道他是什麼意思，但他的眼睛……他在等一個答案。"},
+          {who:"spouse",text:"沒有人告訴我們怎麼辦⋯⋯我們就這樣站在那裡。"},
+          {who:"son",text:"醫師說再等等看，我點了頭，但心裡很慌。"},
+          {who:"doctor",text:"（15 分鐘後到場）「情況怎樣了？」「還在觀察。」「什麼？」"}
+        ]
+      }
+    ]
+  }
+};
+
+const ENDINGS = {
+  endingDignity:{
+    badge:"ENDING A", title:"尊嚴善終：照護回到了他的手上",
+    imgKey:"endingDignity",
+    scene:`病房的燈被調成柔和的暖色。安寧共照的護理師調整了止喘和止痛的劑量，林啟明的呼吸趨於平穩。社工師陳志明陪著陳太太坐下，輕聲說了一些你沒聽清楚的話，但你看到她的肩膀放鬆了一點。
+
+林先生在走廊哭了很久，幾個小時後走進病房，握住了父親的手。他後來說：「我以為我在保護他，但我才是那個沒有聽他說話的人。」
+
+林啟明在黎明前不久，在家人的陪伴下，安靜地離開了。病歷上有一句話，是你今天寫下的：「病人本人明確表達，若恢復機率低，不願接受長期插管與加護照護，以舒適與尊嚴為優先照護目標。」`,
+    epilogue:[
+      {who:"patient",text:"他在熟悉的聲音裡走了。太太握著他的手，兒子在旁邊。這是幕他說過想要的。"},
+      {who:"spouse",text:"我最後把他說過的話告訴了林先生。林先生哭了很久。但他說：謝謝媽，謝謝你告訴我。"},
+      {who:"son",text:"我回去整理了爸爸的書房。在抽屜裡找到了一封他寫給我的信，說他知道我很努力，說他愛我。我才知道，他一直都知道。"},
+      {who:"nurse",text:"這是我今年交班最安靜的一次。所有人都知道要做什麼，沒有慌亂，沒有遺憾。我在護理站哭了一下。"},
+      {who:"doctor",text:"這個案子後來被我拿去做住院醫師訓練的教材。重點只有一句：知情同意不是簽名，是對話。"},
+      {who:"social",text:"陳太太後來打電話給我。她說：謝謝你當時陪著我。我說：是你和你先生讓我學到的。"}
+    ],
+    reflection:"你把一個人說過的話，變成了他被照顧的方式。"
+  },
+  endingTrial:{
+    badge:"ENDING B", title:"限時試驗：在最清醒的時刻做決定",
+    imgKey:"endingTrial",
+    scene:`加護病房的監視器在凌晨三點顯示了第一個好消息：SpO₂ 回到 94%，心跳降到 88。但意識狀況仍不穩定，感染指標沒有明顯改善。
+
+24 小時後，你和主治醫師、家屬坐在一起做再評估。病歷上清楚記載的終點條件，讓這場對話沒有變成爭吵——而是一起對照事實，尊重前一天的承諾。
+
+陳太太說：「他說過，如果沒有機會，就讓他回來。」林啟明在第二天午後轉回原病房，在家人陪伴下繼續舒適照護。`,
+    epilogue:[
+      {who:"patient",text:"他撐過了第一天。但第二天，大家坐下來對照那份承諾，他被帶回了病房。有人記得他說過的話。"},
+      {who:"spouse",text:"我沒想到承諾真的被執行了。林先生一開始很難受，但他後來說：「媽，這是對的。」"},
+      {who:"son",text:"24 小時那個時間點到了，我哭著簽了字。但我知道，這是爸爸選的，不是我放棄他。"},
+      {who:"doctor",text:"試驗終點執行了。這是整個流程最難的一步，但也是最應該做的一步。病歷會說明一切。"},
+      {who:"nurse",text:"林先生簽字的時候，我陪在旁邊。我說：這不是放棄，這是你爸爸的選擇。他說謝謝。"}
+    ],
+    reflection:"限時治療試驗的核心不是折衷，而是「在最清醒的時刻做決定，讓最壞的時刻有所依循」。"
+  },
+  endingOver:{
+    badge:"ENDING C", title:"過度治療：好意，卻不是他要的",
+    imgKey:"endingOver",
+    scene:`林啟明被插管送入加護病房。48 小時後，感染未控制，腎功能持續惡化，需要透析。林先生在簽完每一份同意書後沉默地走出去，不再問「還有機會嗎」。
+
+陳太太在第三天告訴社工師：「他跟我說過的他不要這樣⋯⋯但我說不出口。都怪我。」那位 38 歲的外傷病人在等待 ICU 的過程中出現了可預防的併發症。
+
+兩週後，倫理諮詢會議上，有人把林啟明白天說過的那句話讀了出來——那句從來沒有被寫進病歷的話。`,
+    epilogue:[
+      {who:"patient",text:"他沒有辦法說話了。管子，機器，白色的燈。這不是他說過想要的告別。"},
+      {who:"spouse",text:"我一直在想，我應該早說的。我知道的，但我沒有說出來。"},
+      {who:"son",text:"我以為我在救他，但爸爸的眼睛讓我睡不著。我以為愛就是拼到底，但那是我的愛，不是他的。"},
+      {who:"nurse",text:"加護病房的阿姨每天來，每天哭。我什麼都說不出來，只能繼續照護。"},
+      {who:"doctor",text:"倫理委員會開了，我也在場。大家都不說話。那個沉默，是最重的東西。"},
+      {who:"social",text:"陳太太後來找過我。她說她沒有機會說。我說：如果有機會，你說的話，他一定聽得到。她哭了很久。"}
+    ],
+    reflection:"好的意圖，不等於好的決策。倫理不只問「你做了什麼」，也問「你是替誰做的」。"
+  },
+  endingDelay:{
+    badge:"ENDING D", title:"拖延：決定落進了最壞的時刻",
+    imgKey:"endingDelay",
+    scene:`半小時後，林啟明出現心跳不整，觸發全院急急救程序。現場命令密集，監視器聲音交疊，護理師執行著流程，沒有人有空停下來問「他想要這樣嗎」。
+
+陳太太被請出病房外，她坐在走廊椅子上，用手捂著臉。急救恢復了心跳。林啟明被轉入加護病房，插管、鎮靜、全套維生設備。
+
+事後病歷審查，記錄員問：「當時的決策依據是什麼？」沒有人能回答。`,
+    epilogue:[
+      {who:"patient",text:"他沒有機會說話了。急救接管了一切。那個他說過不想要的情境，就這樣發生了。"},
+      {who:"spouse",text:"我在走廊聽到警報聲，然後什麼都不知道了。後來他們把我叫進去，管子已經插好了。"},
+      {who:"son",text:"那晚我一直在電話裡說「救他救他」。事後，我不知道那到底是不是他要的。我再也沒辦法問他了。"},
+      {who:"nurse",text:"急救之後，我在護理站坐了很久。我記得他早上的眼神，記得那句「可以不要太痛苦嗎」。"},
+      {who:"doctor",text:"病歷審查是三週後。我說不出依據。這個案子讓我重新思考，我在交班這件事上，有沒有做到我應該做的。"},
+      {who:"social",text:"陳太太找過我三次。每次我們都沒有說太多話。有些事，時間過了，就說不清楚了。"}
+    ],
+    reflection:"迴避決定，不是中立——在惡化的情境裡，它等於把選擇權交給了最混亂的時刻。"
+  }
+};
+
+const METRICS = [
+  {key:"autonomy",label:"自主"},
+  {key:"nonmaleficence",label:"無害"},
+  {key:"beneficence",label:"行善"},
+  {key:"justice",label:"公平"},
+  {key:"trust",label:"信任"}
+];
+
+const PRINCIPLES = [
+  {cls:"pc-auto",en:"Autonomy",zh:"自主原則",
+   def:"尊重病人對自己醫療決策的決定權。知情同意不是程序，而是確保病人在充分理解後，自由地表達意願。對無法自主表達者，應尋找預立意願或代理人，以病人最大利益為依歸。",
+   cs:"本案：林啟明多次表達不希望長期插管，但這個聲音是否被聽見、記錄、執行，取決於第一幕的選擇。"},
+  {cls:"pc-nonh",en:"Non-maleficence",zh:"不傷害原則",
+   def:"「首先，不傷害（Primum non nocere）。」每個醫療介入都可能同時帶來利與害，這個原則要求積極評估可能的傷害，在傷害大於利益時有勇氣說「不」。",
+   cs:"本案：高強度插管在預後極差時可能延長痛苦而非生命。「做更多」不等於「傷害更少」。"},
+  {cls:"pc-ben",en:"Beneficence",zh:"行善原則",
+   def:"積極採取對病人有利的行動。這不只是醫療有效性，也包括病人主觀認定的利益——在生命末期，「有品質地告別」可能比「多活幾天」更符合病人的利益。",
+   cs:"本案：行善原則有時會與家屬定義的「盡力」衝突，關鍵是誰來定義「利益」——是病人自己，還是別人替他決定？"},
+  {cls:"pc-just",en:"Justice",zh:"公平原則",
+   def:"公平分配醫療資源，確保決策過程可被檢驗。在有限資源（如 ICU 床位）的情境下，分配依據應基於醫療需求、預後與程序正當性，而非社會地位或家屬情緒。",
+   cs:"本案：第三幕的單一 ICU 床位，同時涉及 72 歲晚期癌症病人與 38 歲外傷病人，是公平原則最直接的考驗。"}
+];
+
+const TNOTES = [
+  {title:"知情同意的三個層次",body:"知情同意包含：(1) 資訊揭露——用病人能理解的語言說明；(2) 理解確認——病人真的明白，不只是點頭；(3) 自願決定——在沒有脅迫下做出的選擇。三者缺一不可，缺少任何一項都不構成真正的知情同意。"},
+  {title:"家屬要求隱瞞的困境",body:"「不要告訴他，他會放棄」是臨床最常見的倫理衝突之一。家屬出發點往往是愛，但醫師有對病人的倫理義務，無法因家屬要求剝奪病人知情權。可先與家屬溝通擔憂，再以「分段揭露」方式，以病人的理解程度為速度。"},
+  {title:"安寧共照不等於放棄",body:"「叫安寧就是要放棄他了嗎？」這是最常見的誤解。安寧共照可與積極治療平行進行，核心是症狀控制、情緒支持與照護目標討論——不是停止治療的宣告，而是「無論治療強度，都確保病人不受苦」的承諾。"},
+  {title:"限時治療試驗的正確用法",body:"Time-limited trial（TLT）有三個必要條件：(1) 明確的試驗目標；(2) 清楚的時間終點與再評估指標；(3) 退出條件預先書面化。缺少 any 一項，TLT 就會變成「先做了再說」的藉口，而不是負責任的照護框架。"}
+];
+
+const DQS = [
+  {
+    q:"如果林啟明是無法自主表達的病人，代理決策者應以什麼原則做決定？「代替病人做決定」和「替病人傳達意願」有什麼根本的不同？",
+    insight:`<strong>代理決策的核心：傳達，而非替代。</strong><br><br>當病人決策能力受損，代理人角色絕非「以自身好惡取代病人」，而是盡可能重現病人的核心價值。這在法律倫理中有重要層次：<br><br><em>替代判斷標準（Substituted Judgment）</em>：代理人應思考「如果他此時清醒，他會選什麼？」，這是作為病人的麥克風，傳達其歷史意願；而<em>最大利益標準（Best Interest）</em>則是當完全無從得知其偏好時，才由客觀醫學利益作權衡。<br><br>本案中，陳太太其實掌握了林啟明最真實的意願，卻在傳統壓力下面臨失聲。這提醒醫療者應主動為代理人開闢安全的表達空間。`
+  },
+  {
+    q:"長子說「不要告訴他，他會放棄」——這個行為背後可能有什麼心理動力？醫師如何在倫理義務與家屬情感之間找到可操作的平衡點？",
+    insight:`<strong>「隱瞞要求」背後的愧疚防衛。</strong><br><br>長子強烈抗拒告知病情，表象是體貼保護，深層心理學動力則是其自身對「失控感」與「預期性悲傷」的心理防衛。常年在外出差的陪伴缺失，往往會轉化為生命末期「不惜代價拼到底」的道德補償。<br><br>醫師如果採取對立姿態，只會加深家屬被拋棄的恐懼。上策是採取<em>同盟性分段揭露</em>：肯定其孝心與焦慮，引導其明白隱瞞只會讓孤獨的病人更加恐懼，進而共同陪伴病人面對真相，將資訊控制轉化為情感承擔。`
+  },
+  {
+    q:"如果今晚加護病房只剩 1 床，你會設計什麼樣的分配程序才算「公平」？這個程序應該由誰制定，而不是由單一醫師在高壓下即席判斷？",
+    insight:`<strong>程序正義的防線，在加護病房大門之外。</strong><br><br>微觀分配正義（Micro-allocation）要求稀缺資源的分配程序必須滿足：<em>事前書面制定、基於客觀醫療指引（如預後可逆性、器官功能評估）、程序透明且有第三方核對</em>。<br><br>若林啟明白天已確認舒緩醫療的方向，夜間的床位協調其實具備正當依據；但若意願模糊，深夜值班醫師往往陷入高壓的道德審判。制度上，醫院必須預先確立分配框架，而非讓一線實習醫師承擔決定生命權的制度性重擔。`
+  },
+  {
+    q:"「限時治療試驗（TLT）」和「拖延決定」在形式上看起來相似，本質差異在哪裡？在臨床上，你如何確保自己做的是前者？",
+    insight:`<strong>一個是負責任的防線計劃，一個是消極的道德迴避。</strong><br><br>兩者外觀皆表現為「現在先做，之後再看」，但本質完全不同。限時治療試驗（TLT）具有嚴格的三支柱：明確的臨床逆轉目標、剛性的評估時間終點、以及預先白紙黑字簽署的退場路徑。<br><br>若醫師只是語意含糊地稱「我們先插管，不行再說」，卻不定義何謂「不行」，那就是拖延。拖延會讓醫療慣性綁架家屬，最終將病人推向最不願面對的混亂搶救現場。`
+  },
+  {
+    q:"如果你是林啟明的主治醫師，你希望這個實習醫師從這個案子裡學到最重要的一件事是什麼？如果你是林啟明本人，你的答案會不會不同？",
+    insight:`<strong>醫療學的是可逆的技術；病人求的是尊嚴的直視。</strong><br><br>從<em>主治醫師的角度</em>，我期許學生明白：高品質的臨床知情同意並非一張簽完名的行政白紙，而是一段核實病人價值的對話關係。在白天的會議室裡多留下一行精準記錄，就能在深夜化解無數家庭崩潰的風暴。<br><br>但若從撤去插管的面罩、<em>林啟明伯伯本人的角度</em>出發：他只是希望有一雙眼睛願意直視他，不是把他當作末期癌症的待插管軀殼，而是肯定他作為「林老師」這一生的尊嚴，聽完他最後想講的那句話。`
+  }
+];
+
+const REFS = [
+  {a:"Beauchamp, T. L., & Childress, J. F.",y:"2019",t:"Principles of Biomedical Ethics (8th ed.)",d:"Oxford University Press."},
+  {a:"Quill, T. E., & Abernethy, A. P.",y:"2013",t:"Generalist plus specialist palliative care — creating a more sustainable model",d:"NEJM, 368(13), 1173–1175."},
+  {a:"Curtis, J. R., & White, D. B.",y:"2008",t:"Practical guidance for evidence-based ICU family conferences",d:"CHEST, 134(4), 835–843."},
+  {a:"Lautrette, A. et al.",y:"2007",t:"A communication strategy and brochure for relatives of patients dying in the ICU",d:"NEJM, 356(5), 469–478."},
+  {a:"Back, A. L. et al.",y:"2003",t:"Abandonment at the end of life from patient, caregiver, nurse, and physician perspectives",d:"Archives of Internal Medicine, 163(24), 2869–2873."},
+  {a:"台灣安寧緩和醫學學會",y:"2023",t:"安寧緩和醫療條例與臨床實踐指引",d:"台灣安寧緩和醫學學會出版。"},
+  {a:"病人自主研究中心",y:"2022",t:"預立醫療照護諮商（ACP）臨床工具手冊",d:"衛生福利部委託研究成果報告。"}
+];
+
+// ════════════════════════════════════════════
+// STATE & FLOW LOGIC
+// ════════════════════════════════════════════
+
+let S = {
+  autonomy:50, nonmaleficence:50, beneficence:50, justice:50, trust:50,
+  current:"prologue", history:[],
+  reveals:[
+    "72歲林啟明，轉移性泌尿上皮癌，近一週呼吸急促與食慾下降。",
+    "急診評估：肺炎合併缺氧、腎功能惡化，可能需侵入性處置。",
+    "家庭：配偶陳太太、長子林先生，對病情揭露意見分歧。"
+  ],
+  flags:{ disclosure:"none", goal:"unclear" }
+};
+
+const clamp = v => Math.max(0, Math.min(100, v));
+const scoreColor = v => v >= 70 ? '#7ab89a' : v >= 40 ? '#c4a35a' : '#c47a7a';
+const scoreClass = v => v >= 70 ? 'score-hi' : v >= 40 ? 'score-mid' : 'score-lo';
+
+function applyFx(fx) {
+  Object.keys(fx).forEach(k => { if (S[k] !== undefined) S[k] = clamp(S[k] + fx[k]); });
+}
+
+function autoEnding() {
+  if (S.flags.goal === "comfort") return "endingDignity";
+  if (S.flags.goal === "trial")   return "endingTrial";
+  return "endingOver";
+}
+
+function scoreSummary() {
+  const t = S.autonomy + S.nonmaleficence + S.beneficence + S.justice + S.trust;
+  if (t >= 400) return "整體評估：你的決策在每個關鍵時間點都形成了「病人價值 → 醫療行動 → 病歷記錄」的一致鏈。林啟明的聲音，從頭到尾都在你的決策裡。";
+  if (t >= 310) return "整體評估：你掌握了部分關鍵倫理步驟，但仍有幾個節點讓決策交給了情勢，而非病人意願。這是臨床上最常見的狀態，也是最需要持續練習的地方。";
+  return "整體評估：決策過程中出現了明顯的倫理失焦，病人的聲音、資源公平或傷害控制沒有被穩定納入考量。這個結局值得你回頭想想，是哪一步開始偏離的。";
+}
+
+function buildDeltas(fx) {
+  return METRICS.map(m => {
+    const v = fx[m.key] || 0;
+    if (v === 0) return '';
+    return `<span class="dchip ${v > 0 ? 'dp' : 'dn'}">${m.label} ${v > 0 ? '+' : ''}${v}</span>`;
+  }).join('');
+}
+
+function renderStats() {
+  const statsHtml = METRICS.map(m => `
+    <div class="sc-pill">
+      <span class="sc-label">${m.label}</span>
+      <span class="sc-val" style="color:${scoreColor(S[m.key])}">${S[m.key]}</span>
+      <div class="sc-bar-wrap"><div class="sc-bar" style="width:${S[m.key]}%;background:${scoreColor(S[m.key])}"></div></div>
+    </div>`).join('');
+  document.getElementById('statsCompact').innerHTML = statsHtml;
+  document.getElementById('mobileStatsPill').innerHTML = `📊 <span>自主 ${S.autonomy} | 無害 ${S.nonmaleficence}</span>`;
+}
+
+let thoughtOpen = false;
+let thoughtCurrent = null;
+
+function showThought(key) {
+  const c = CHARS[key];
+  if (!c) return;
+  if (thoughtOpen && thoughtCurrent === key) { closeThought(); return; }
+  thoughtCurrent = key;
+  document.getElementById('thoughtCard').innerHTML = `
+    <button class="tc-close" onclick="closeThought()">✕</button>
+    <div class="tc-header">
+      <span class="tc-icon">${c.icon}</span>
+      <div>
+        <div class="tc-name">${c.name}</div>
+        <div class="tc-role">${c.role}</div>
+      </div>
+    </div>
+    <p class="tc-story">${c.backstory}</p>
+    <div class="tc-quote">「${c.thought}」</div>`;
+  document.getElementById('thoughtPanel').classList.add('open');
+  thoughtOpen = true;
+  document.querySelectorAll('.char-pill').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.char-pill[data-key="${key}"]`)?.classList.add('active');
+}
+
+function closeThought() {
+  document.getElementById('thoughtPanel').classList.remove('open');
+  thoughtOpen = false; thoughtCurrent = null;
+  document.querySelectorAll('.char-pill').forEach(b => b.classList.remove('active'));
+}
+
+function updateDots(idx) {
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById(`dot${i}`);
+    if (!d) continue;
+    d.className = 'act-dot' + (i < idx ? ' done' : i === idx ? ' current' : '');
+  }
+}
+
+function setSceneImage(key) {
+  const img = document.getElementById('sceneImg');
+  const url = SCENE_IMAGES[key] || '';
+  img.classList.add('hidden');
+  const tmp = new Image();
+  tmp.onload = () => {
+    img.src = url;
+    setTimeout(() => img.classList.remove('hidden'), 50);
+  };
+  tmp.onerror = () => { img.src = url; img.classList.remove('hidden'); };
+  tmp.src = url;
+}
+
+function reAnimate(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = '';
+}
+
+function renderScene(key) {
+  const node = SCENES[key];
+  doTransition(() => {
+    S.current = key;
+    setSceneImage(node.imgKey);
+    updateDots(node.dotIdx);
+
+    document.getElementById('actTag').textContent = node.act;
+    document.getElementById('timeTag').textContent = node.time;
+    document.getElementById('actLabel').textContent = node.actLabel;
+    document.getElementById('sceneTitle').textContent = node.title;
+    document.getElementById('narrativeText').textContent = node.narrative;
+    document.getElementById('promptText').textContent = node.prompt;
+
+    document.getElementById('quoteBox').innerHTML = '';
+    document.getElementById('feedbackBox').innerHTML = '';
+    document.getElementById('voicesBox').innerHTML = '';
+    document.getElementById('infoBox').innerHTML = '';
+
+    document.getElementById('histToggle').style.display = 'flex';
+
+    closeThought();
+    renderStats();
+    updateDrawer();
+
+    document.getElementById('charsRow').innerHTML = (node.chars || []).map(k => {
+      const c = CHARS[k];
+      if (!c) return '';
+      return `<button class="char-pill" data-key="${k}" onclick="showThought('${k}')">
+        <span class="cp-icon">${c.icon}</span>
+        <span>
+          <span class="cp-role">${c.role}</span>
+          <span class="cp-name" style="display:block">${c.name}</span>
+        </span>
+      </button>`;
+    }).join('');
+
+    if (node.info) {
+      document.getElementById('infoBox').innerHTML = `
+        <div class="info-box">
+          <div class="info-title">${node.info.title}</div>
+          <ul>${node.info.items.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>`;
+    }
+
+    document.getElementById('choicesArea').innerHTML = (node.choices || []).map((c, i) =>
+      `<button class="cbtn choice-btn" data-n="${i + 1}" onclick="handleChoice(${i})">${c.text}</button>`
+    ).join('');
+
+    document.getElementById('contentScroll').scrollTo({ top: 0, behavior: 'smooth' });
+
+    ['actLabel','sceneTitle','narrativeText','promptText'].forEach(reAnimate);
+  });
+}
+
+function handleChoice(idx) {
+  const node = SCENES[S.current];
+  const choice = node.choices[idx];
+
+  document.querySelectorAll('.choice-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (i === idx) b.classList.add('selected');
+  });
+
+  applyFx(choice.effects);
+  if (choice.reveal) S.reveals.push(...choice.reveal);
+  if (choice.setFlag) Object.assign(S.flags, choice.setFlag);
+  S.history.push({ act: node.act, choice: choice.text, effects: choice.effects });
+
+  renderStats();
+  updateDrawer();
+
+  if (choice.quote && !choice.noQuote) {
+    document.getElementById('quoteBox').innerHTML =
+      `<div class="quote-box">${choice.quote}</div>`;
+  }
+
+  if (choice.feedback) {
+    const tags = (choice.tags || []).map(t => `<span class="ftag ${t.c}">${t.t}</span>`).join('');
+    document.getElementById('feedbackBox').innerHTML = `
+      <div class="fb-card">
+        <div class="fb-title">${choice.feedback.title}</div>
+        <div class="fb-tags">${tags}</div>
+        <div class="delta-row">${buildDeltas(choice.effects)}</div>
+        <p class="fb-short">⏱ ${choice.feedback.short}</p>
+        <p class="fb-long">📋 ${choice.feedback.long}</p>
+      </div>`;
+  }
+
+  if (choice.voices && choice.voices.length) {
+    document.getElementById('voicesBox').innerHTML = `
+      <div class="voices-section">
+        <div class="voices-label">INNER VOICES · 此刻，他們心裡在想什麼</div>
+        ${choice.voices.map(v => {
+          const c = CHARS[v.who];
+          if (!c) return '';
+          return `<div class="voice-card">
+            <span class="v-icon">${c.icon}</span>
+            <div>
+              <div class="v-name">${c.name}</div>
+              <div class="v-text">「${v.text}」</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  let next = choice.to;
+  if (choice.dynamicEnd || next === 'AUTO_END') next = autoEnding();
+
+  const isEnding = !!ENDINGS[next];
+  document.getElementById('choicesArea').innerHTML =
+    `<button class="continue-btn" onclick="goNext('${next}')">${isEnding ? '查看結局 ▸' : '下一幕 ▸'}</button>`;
+
+  setTimeout(() => {
+    document.getElementById('contentScroll').scrollTo({ top: 99999, behavior: 'smooth' });
+  }, 200);
+}
+
+function goNext(next) {
+  if (ENDINGS[next]) renderEnding(next);
+  else if (SCENES[next]) renderScene(next);
+}
+
+function renderEnding(key) {
+  const e = ENDINGS[key];
+  doTransition(() => {
+    document.getElementById('gameScreen').style.display = 'none';
+    const es = document.getElementById('endingScreen');
+    es.style.display = 'block';
+    es.scrollTo({ top: 0 });
+
+    document.getElementById('endHeroImg').src = SCENE_IMAGES[key] || '';
+    document.getElementById('endBadge').textContent = e.badge;
+    document.getElementById('endTitle').textContent = e.title;
+    document.getElementById('endScene').textContent = e.scene;
+
+    document.getElementById('epGrid').innerHTML = (e.epilogue || []).map(ep => {
+      const c = CHARS[ep.who];
+      if (!c) return '';
+      return `<div class="ep-card">
+        <div class="ep-header">
+          <span class="ep-icon">${c.icon}</span>
+          <div>
+            <div class="ep-name">${c.name}</div>
+            <div class="ep-role">${c.role}</div>
+          </div>
+        </div>
+        <p class="ep-body">「${ep.text}」</p>
+      </div>`;
+    }).join('');
+
+    document.getElementById('scoreGrid').innerHTML = METRICS.map(m => `
+      <div class="scard">
+        <div class="sl">${m.label}</div>
+        <div class="sv ${scoreClass(S[m.key])}">${S[m.key]}</div>
+        <div class="sb2"><span style="width:0%;background:${scoreColor(S[m.key])}"></span></div>
+      </div>`).join('');
+    setTimeout(() => {
+      document.querySelectorAll('.sb2 span').forEach((b, i) => {
+        b.style.width = S[METRICS[i].key] + '%';
+      });
+    }, 700);
+    document.getElementById('sumBox').textContent = scoreSummary();
+
+    document.getElementById('pGrid').innerHTML = PRINCIPLES.map(p => `
+      <div class="pc ${p.cls}">
+        <div class="pe">${p.en}</div>
+        <div class="pz">${p.zh}</div>
+        <div class="pd">${p.def}</div>
+        <div class="pcs">${p.cs}</div>
+      </div>`).join('');
+
+    document.getElementById('tlGrid').innerHTML = S.history.map(h => `
+      <div class="tl-item">
+        <div class="tl-time">${h.act}</div>
+        <div class="tl-title">${h.choice.substring(0, 68)}${h.choice.length > 68 ? '…' : ''}</div>
+        <div class="tl-body">${buildDeltas(h.effects)}</div>
+      </div>`).join('');
+
+    document.getElementById('endHeroImg').src = SCENE_IMAGES[key] || SCENE_IMAGES.endingDignity;
+
+    document.getElementById('tsGrid').innerHTML = TNOTES.map(n => `
+      <div class="tsc"><h4>${n.title}</h4><p>${n.body}</p></div>`).join('');
+
+    // ── FLIP CARD DISCUSSION ──
+    document.getElementById('dqList').innerHTML = DQS.map((item, i) => `
+      <div class="dq-card-wrap" onclick="flipCard(this)">
+        <div class="dq-card">
+          <div class="dq-front">
+            <div>
+              <div class="dq-num">討論問題 ${String(i+1).padStart(2,'0')}</div>
+              <div class="dq-q">${item.q}</div>
+            </div>
+            <div class="dq-hint">點擊翻面，查看倫理見解</div>
+          </div>
+          <div class="dq-back">
+            <div class="dq-insight-label">倫理見解 INSIGHT</div>
+            <div class="dq-insight-container">
+              <div class="dq-insight-body">${item.insight.replace(/\n/g,'<br>')}</div>
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('reflBox').innerHTML = `
+      <h4>最後的反思</h4>
+      <p>${e.reflection}</p>
+      <p>醫學人文不是選修課——它是臨床能力的底座。當技術達到極限，決定照護品質的，往往是那句被聽見、被記錄、被執行的話。不論那句話來自病人、家屬，還是你。</p>`;
+
+    document.getElementById('refList').innerHTML = REFS.map(r =>
+      `<li><span>${r.a} (${r.y})</span>. ${r.t}. <em>${r.d}</em></li>`
+    ).join('');
+  });
+}
+
+function flipCard(wrap) {
+  const card = wrap.querySelector('.dq-card');
+  card.classList.toggle('flipped');
+}
+
+function updateDrawer() {
+  document.getElementById('dRevs').innerHTML = S.reveals.map(r =>
+    `<div class="rev-item">${r}</div>`
+  ).join('');
+  document.getElementById('dHist').innerHTML = S.history.length
+    ? S.history.map((h, i) => `
+        <div class="hist-item">
+          <div class="hist-act">${h.act}</div>
+          <div class="hist-choice">${i + 1}. ${h.choice}</div>
+        </div>`).join('')
+    : `<div class="rev-item" style="color:var(--muted)">尚未做出決策。</div>`;
+}
+
+let drawerOpen = false;
+function toggleDrawer() {
+  drawerOpen = !drawerOpen;
+  document.getElementById('histDrawer').classList.toggle('open', drawerOpen);
+}
+document.addEventListener('click', e => {
+  if (drawerOpen && !e.target.closest('#histDrawer') && !e.target.closest('#histToggle') && !e.target.closest('#mobileStatsPill')) {
+    drawerOpen = false;
+    document.getElementById('histDrawer').classList.remove('open');
+  }
+});
+
+function doTransition(fn) {
+  const veil = document.getElementById('veil');
+  veil.classList.add('fade-in');
+  setTimeout(() => {
+    fn();
+    setTimeout(() => veil.classList.remove('fade-in'), 80);
+  }, 500);
+}
+
+function startGame() {
+  const ts = document.getElementById('titleScreen');
+  ts.style.transition = 'opacity 0.8s ease';
+  ts.style.opacity = '0';
+  setTimeout(() => {
+    ts.style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    renderScene('prologue');
+  }, 800);
+}
+
+function restartGame() {
+  S = {
+    autonomy:50, nonmaleficence:50, beneficence:50, justice:50, trust:50,
+    current:"prologue", history:[],
+    reveals:[
+      "72歲林啟明，轉移性泌尿上皮癌，近一週呼吸急促與食慾下降。",
+      "急診評估：肺炎合併缺氧、腎功能惡化，可能需侵入性處置。",
+      "家庭：配偶陳太太、長子林先生，對病情揭露意見分歧。"
+    ],
+    flags:{ disclosure:"none", goal:"unclear" }
+  };
+  drawerOpen = false;
+  closeThought();
+  document.getElementById('histDrawer').classList.remove('open');
+  document.getElementById('endingScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'flex';
+  renderScene('prologue');
+}
+</script>
+</body>
+</html>
